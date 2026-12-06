@@ -111,9 +111,8 @@ set "KCPP_BACKEND=--usecpu"
 set "KCPP_URL=https://github.com/LostRuins/koboldcpp/releases/download/%KCPP_VERSION%/%KCPP_ASSET%"
 set "KCPP_EXE=%TOOLS_DIR%\%KCPP_ASSET%"
 if exist "%KCPP_EXE%" (
-    set "ACTUAL_SHA="
-    for /f "usebackq delims=" %%H in (`powershell -NoProfile -Command "(Get-FileHash -LiteralPath '%KCPP_EXE%' -Algorithm SHA256).Hash.ToLower()"`) do set "ACTUAL_SHA=%%H"
-    if /i not "%ACTUAL_SHA%"=="%KCPP_SHA%" del /q "%KCPP_EXE%"
+    call :CHECK_KCPP_HASH
+    if errorlevel 1 del /q "%KCPP_EXE%"
 )
 if not exist "%KCPP_EXE%" (
     echo [1/4] 下载 KoboldCpp %KCPP_VERSION%：%KCPP_ASSET%
@@ -264,4 +263,10 @@ exit /b 0
 echo.
 echo [失败] 请查看上方错误信息。
 pause
+exit /b 1
+
+:CHECK_KCPP_HASH
+set "ACTUAL_SHA="
+for /f "usebackq delims=" %%H in (`powershell -NoProfile -Command "(Get-FileHash -LiteralPath '%KCPP_EXE%' -Algorithm SHA256).Hash.ToLower()"`) do set "ACTUAL_SHA=%%H"
+if /i "%ACTUAL_SHA%"=="%KCPP_SHA%" exit /b 0
 exit /b 1
