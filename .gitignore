@@ -1,0 +1,6 @@
+# Downloaded model weights, runtime binaries, and local caches
+/models/
+/tools/
+/.hf-cache/
+__pycache__/
+*.pyc
